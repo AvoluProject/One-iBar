@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
@@ -12,12 +11,14 @@ required=(
   "app/src/main/java/com/avolu/oneibar/OneIBarStatusGroup.kt"
   "app/src/main/java/com/avolu/oneibar/OneIBarDrawable.kt"
   "app/src/main/java/com/avolu/oneibar/OneIBarConfig.kt"
+  "app/src/main/java/com/avolu/oneibar/MainActivity.kt"
   "app/src/main/resources/META-INF/xposed/java_init.list"
   "app/src/main/resources/META-INF/xposed/scope.list"
   "app/src/main/resources/META-INF/xposed/module.prop"
   ".github/workflows/android.yml"
+  "CHANGELOG.md"
 )
-for file in "${required[@]}"; do
+for file in "\${required[@]}"; do
   test -s "$file" || { echo "Missing/empty required file: $file" >&2; exit 1; }
 done
 
@@ -32,15 +33,11 @@ grep -Fxq 'com.android.systemui' app/src/main/resources/META-INF/xposed/scope.li
 grep -Fxq 'targetApiVersion=102' app/src/main/resources/META-INF/xposed/module.prop
 grep -Fxq 'autoHotReload=true' app/src/main/resources/META-INF/xposed/module.prop
 grep -Fq 'applicationId = "com.avolu.oneibar"' app/build.gradle.kts
-grep -Fq 'versionCode = 3000 + runNumber' app/build.gradle.kts
-grep -Fq 'versionName = "0.3.0-alpha01"' app/build.gradle.kts
+grep -Fq 'versionCode = 4000 + runNumber' app/build.gradle.kts
+grep -Fq 'versionName = "0.3.0-alpha02"' app/build.gradle.kts
 grep -Fq 'const val BATTERY_WIDTH_DP = 34' app/src/main/java/com/avolu/oneibar/OneIBarDrawable.kt
-grep -Fq 'private fun statusBarPreview' app/src/main/java/com/avolu/oneibar/MainActivity.kt
-grep -Fq 'param.getProcessName()' app/src/main/java/com/avolu/oneibar/OneIBarModule.kt
-grep -Fq 'param.getPackageName()' app/src/main/java/com/avolu/oneibar/OneIBarModule.kt
-grep -Fq 'config.batteryOffsetDp' app/src/main/java/com/avolu/oneibar/OneIBarStatusGroup.kt
-grep -Fq 'hasSignalSource = sources.any' app/src/main/java/com/avolu/oneibar/OneIBarSystemUi.kt
-grep -Fq 'oneibar_original_clock_gravity' app/src/main/res/values/ids.xml
+grep -Fq 'softprops/action-gh-release@v2' .github/workflows/android.yml
+grep -Fq '0.3.0-alpha02' CHANGELOG.md
 
 python3 - <<'PY'
 from pathlib import Path

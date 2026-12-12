@@ -1,6 +1,6 @@
 # One iBar
 
-**One iBar v0.3.0-alpha01** is an experimental libxposed module for Samsung One UI 8+ that replaces the visible status-indicator cluster inside the existing SystemUI view hierarchy with an iOS-27-inspired group.
+**One iBar v0.3.0-alpha02** is an experimental libxposed module for Samsung One UI 8+ that replaces the visible status-indicator cluster inside the existing SystemUI view hierarchy with an iOS-27-inspired group.
 
 It is a real Android/Xposed project, not a screenshot or launcher mock-up. It does **not** create an overlay window, use Accessibility overlays, or patch the SystemUI APK on disk. The module hooks SystemUI lifecycle/update methods and inserts a native `LinearLayout` into a discovered status-icon container, hides the matching stock signal/Wi-Fi/battery views, and draws its own glyphs using Android Canvas.
 
@@ -81,13 +81,13 @@ The official modern libxposed API uses `META-INF/xposed/java_init.list`, `scope.
 3. Open **Actions → Build One iBar**.
 4. Download the `One-iBar-debug-*` artifact for the debug APK. When all four stable-signing secrets are configured, a separate `One-iBar-release-*` artifact is also uploaded.
 
-The workflow uses JDK 17, Gradle 8.14.3, Android platform 36, and Build Tools 36.0.0. It runs source/XML checks before compiling and uploading the APK artifacts.
+The workflow uses JDK 17, Gradle 8.14.3, Android platform 36, and Build Tools 36.0.0. It runs source/XML checks, builds the APK, uploads the artifacts, and publishes the prerelease with CHANGELOG.md. The dedicated ios27-reference-remake branch is included in CI.
 
 ## Updating the APK without uninstalling
 
 Android supports an in-place package update when all of the following remain the same: **applicationId**, signing certificate, and a higher `versionCode`.
 
-The project keeps `applicationId = com.avolu.oneibar`; GitHub Actions sets `versionCode` to `3000 + run number`, so this alpha line has a higher version code than the earlier 0.2.0 alpha builds. For repeatable updates, use the same private signing key for every release build:
+The project keeps `applicationId = com.avolu.oneibar`; GitHub Actions sets `versionCode` to `4000 + run number`, so this alpha line has a higher version code than the earlier 0.2.0 alpha builds. For repeatable updates, use the same private signing key for every release build:
 
 1. Generate a release keystore once and keep a secure backup. Do not commit it to the repository.
 2. Add these repository Actions secrets:

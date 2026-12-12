@@ -15,21 +15,18 @@ val hasReleaseSigning = !signingStore.isNullOrBlank() &&
 android {
     namespace = "com.avolu.oneibar"
     compileSdk = 36
-
     defaultConfig {
         applicationId = "com.avolu.oneibar"
         minSdk = 31
         targetSdk = 35
-        versionCode = 3000 + runNumber
-        versionName = "0.3.0-alpha01"
+        versionCode = 4000 + runNumber
+        versionName = "0.3.0-alpha02"
     }
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-
     signingConfigs {
         if (hasReleaseSigning) {
             create("stableRelease") {
@@ -40,7 +37,6 @@ android {
             }
         }
     }
-
     buildTypes {
         debug { isMinifyEnabled = false }
         release {
@@ -48,7 +44,6 @@ android {
             if (hasReleaseSigning) signingConfig = signingConfigs.getByName("stableRelease")
         }
     }
-
     buildFeatures { buildConfig = true }
 }
 
