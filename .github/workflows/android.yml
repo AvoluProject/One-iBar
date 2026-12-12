@@ -73,10 +73,19 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 90
+      - name: Align prerelease tag with built commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f "v0.3.0-alpha02" "$GITHUB_SHA"
+          git push origin "refs/tags/v0.3.0-alpha02" --force
       - name: Publish GitHub prerelease
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.3.0-alpha02
+          target_commitish: ${{ github.sha }}
           name: One iBar v0.3.0-alpha02
           body_path: CHANGELOG.md
           prerelease: true
