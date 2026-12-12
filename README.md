@@ -87,7 +87,7 @@ The workflow uses JDK 17, Gradle 8.14.3, Android platform 36, and Build Tools 36
 
 Android supports an in-place package update when all of the following remain the same: **applicationId**, signing certificate, and a higher `versionCode`.
 
-The project keeps `applicationId = com.avolu.oneibar`; GitHub Actions sets `versionCode` to `2100 + run number`, so this alpha line has a higher version code than the earlier 0.2.0 alpha builds. For repeatable updates, use the same private signing key for every release build:
+The project keeps `applicationId = com.avolu.oneibar`; GitHub Actions sets `versionCode` to `3000 + run number`, so this alpha line has a higher version code than the earlier 0.2.0 alpha builds. For repeatable updates, use the same private signing key for every release build:
 
 1. Generate a release keystore once and keep a secure backup. Do not commit it to the repository.
 2. Add these repository Actions secrets:
