@@ -18,7 +18,7 @@ required=(
   ".github/workflows/android.yml"
   "CHANGELOG.md"
 )
-for file in "\${required[@]}"; do
+for file in "${required[@]}"; do
   test -s "$file" || { echo "Missing/empty required file: $file" >&2; exit 1; }
 done
 

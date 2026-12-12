@@ -12,11 +12,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      SIGNING_KEYSTORE_BASE64: \${{ secrets.SIGNING_KEYSTORE_BASE64 }}
-      SIGNING_KEYSTORE_PASSWORD: \${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
-      SIGNING_KEY_ALIAS: \${{ secrets.SIGNING_KEY_ALIAS }}
-      SIGNING_KEY_PASSWORD: \${{ secrets.SIGNING_KEY_PASSWORD }}
-      RELEASE_SIGNING_ENABLED: \${{ secrets.SIGNING_KEYSTORE_BASE64 != '' && secrets.SIGNING_KEYSTORE_PASSWORD != '' && secrets.SIGNING_KEY_ALIAS != '' && secrets.SIGNING_KEY_PASSWORD != '' }}
+      SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+      SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+      SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+      SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+      RELEASE_SIGNING_ENABLED: ${{ secrets.SIGNING_KEYSTORE_BASE64 != '' && secrets.SIGNING_KEYSTORE_PASSWORD != '' && secrets.SIGNING_KEY_ALIAS != '' && secrets.SIGNING_KEY_PASSWORD != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,9 +33,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SDKMANAGER="\${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           if [[ ! -x "$SDKMANAGER" ]]; then
-            SDKMANAGER="$(find "\${ANDROID_HOME}/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+            SDKMANAGER="$(find "${ANDROID_HOME}/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
           fi
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           TASKS=(clean assembleDebug)
-          if [[ -n "\${SIGNING_KEYSTORE_BASE64:-}" && -n "\${SIGNING_KEYSTORE_PASSWORD:-}" && -n "\${SIGNING_KEY_ALIAS:-}" && -n "\${SIGNING_KEY_PASSWORD:-}" ]]; then
+          if [[ -n "${SIGNING_KEYSTORE_BASE64:-}" && -n "${SIGNING_KEYSTORE_PASSWORD:-}" && -n "${SIGNING_KEY_ALIAS:-}" && -n "${SIGNING_KEY_PASSWORD:-}" ]]; then
             KEYSTORE_PATH="$RUNNER_TEMP/oneibar-release.jks"
             printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
             chmod 600 "$KEYSTORE_PATH"
@@ -57,19 +57,19 @@ jobs:
           else
             echo "Stable release signing is not configured; publishing signed debug APK as a preview."
           fi
-          gradle --no-daemon "\${TASKS[@]}"
+          gradle --no-daemon "${TASKS[@]}"
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: One-iBar-debug-\${{ github.run_number }}
+          name: One-iBar-debug-${{ github.run_number }}
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
       - name: Upload signed release APK
-        if: \${{ env.RELEASE_SIGNING_ENABLED == 'true' }}
+        if: ${{ env.RELEASE_SIGNING_ENABLED == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: One-iBar-release-\${{ github.run_number }}
+          name: One-iBar-release-${{ github.run_number }}
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 90
