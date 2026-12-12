@@ -48,10 +48,13 @@ internal class OneIBarStatusGroup(context: Context) : LinearLayout(context) {
         val scale = config.scalePercent / 100f
         val parentHeight = (parent as? View)?.height ?: 0
         val availableHeightDp = if (parentHeight > 0) (parentHeight / density) - 2f else 18f
-        val iconHeightDp = min(18f * scale, max(14f, availableHeightDp))
-        val signalWidth = 23f * scale
-        val wifiWidth = 23f * scale
-        val batteryWidth = 30f * scale
+        val iconHeightDp = min(
+            OneIBarDrawable.ICON_HEIGHT_DP * scale,
+            max(14f, availableHeightDp)
+        )
+        val signalWidth = OneIBarDrawable.CELLULAR_WIDTH_DP * scale
+        val wifiWidth = OneIBarDrawable.WIFI_WIDTH_DP * scale
+        val batteryWidth = OneIBarDrawable.BATTERY_WIDTH_DP * scale
         val gap = config.gapDp * scale
 
         signal.visibility = if (config.showSignal && hasSignalSource) VISIBLE else GONE
@@ -64,14 +67,33 @@ internal class OneIBarStatusGroup(context: Context) : LinearLayout(context) {
         val finalTint = when (config.themeMode) {
             "LIGHT" -> Color.BLACK
             "DARK" -> Color.WHITE
-            else -> if (tint == Color.BLACK || tint == Color.WHITE) tint else if (isNight) Color.WHITE else Color.BLACK
+            else -> if (tint == Color.BLACK || tint == Color.WHITE) {
+                tint
+            } else if (isNight) {
+                Color.WHITE
+            } else {
+                Color.BLACK
+            }
         }
-        val iconsNeedRebuild = !iconsInitialized || iconTint != finalTint ||
+
+        val iconsNeedRebuild = !iconsInitialized ||
+            iconTint != finalTint ||
             previousConfig.showBatteryPercent != config.showBatteryPercent
         if (iconsNeedRebuild) {
-            signal.setImageDrawable(OneIBarDrawable(context, OneIBarDrawable.Kind.CELLULAR, finalTint))
-            wifi.setImageDrawable(OneIBarDrawable(context, OneIBarDrawable.Kind.WIFI, finalTint))
-            battery.setImageDrawable(OneIBarDrawable(context, OneIBarDrawable.Kind.BATTERY, finalTint, config.showBatteryPercent))
+            signal.setImageDrawable(
+                OneIBarDrawable(context, OneIBarDrawable.Kind.CELLULAR, finalTint)
+            )
+            wifi.setImageDrawable(
+                OneIBarDrawable(context, OneIBarDrawable.Kind.WIFI, finalTint)
+            )
+            battery.setImageDrawable(
+                OneIBarDrawable(
+                    context,
+                    OneIBarDrawable.Kind.BATTERY,
+                    finalTint,
+                    config.showBatteryPercent
+                )
+            )
             iconsInitialized = true
             iconTint = finalTint
         } else {
@@ -79,6 +101,7 @@ internal class OneIBarStatusGroup(context: Context) : LinearLayout(context) {
             wifi.drawable?.invalidateSelf()
             battery.drawable?.invalidateSelf()
         }
+
         network.text = networkLabel(context, config.networkMode)
         if (config.showNetworkLabel && config.networkMode == "AUTO" && network.text.isBlank()) {
             network.visibility = GONE
@@ -86,12 +109,21 @@ internal class OneIBarStatusGroup(context: Context) : LinearLayout(context) {
         network.setTextColor(finalTint)
         network.textSize = 9.2f * scale
         network.includeFontPadding = false
-        network.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        network.typeface = android.graphics.Typeface.create(
+            "sans-serif-medium",
+            android.graphics.Typeface.NORMAL
+        )
         network.gravity = Gravity.CENTER
 
-        setChildLayout(signal, signalWidth, iconHeightDp, if (network.visibility == VISIBLE) gap * 0.35f else gap)
-        val networkWidth = if (network.visibility == VISIBLE) max(13f, network.text.toString().length * 6.0f * scale) else 0f
-        setChildLayout(network, networkWidth, iconHeightDp, gap * 0.65f)
+        val networkWidth = if (network.visibility == VISIBLE) {
+            max(13f, network.paint.measureText(network.text.toString()) / density + 1.5f)
+        } else {
+            0f
+        }
+
+        // Network label sits immediately before signal; its own margin is the small label gap.
+        setChildLayout(network, networkWidth, iconHeightDp, gap * 0.35f)
+        setChildLayout(signal, signalWidth, iconHeightDp, gap)
         setChildLayout(wifi, wifiWidth, iconHeightDp, gap)
         setChildLayout(battery, batteryWidth, iconHeightDp, 0f, config.batteryOffsetDp.toFloat())
 
@@ -110,12 +142,12 @@ internal class OneIBarStatusGroup(context: Context) : LinearLayout(context) {
         endGapDp: Float,
         startGapDp: Float = 0f
     ) {
-        val d = resources.displayMetrics.density
+        val density = resources.displayMetrics.density
         val params = (view.layoutParams as? LayoutParams) ?: LayoutParams(0, 0)
-        params.width = (widthDp * d).toInt().coerceAtLeast(0)
-        params.height = (heightDp * d).toInt().coerceAtLeast(0)
-        params.marginStart = (startGapDp * d).toInt()
-        params.marginEnd = (endGapDp * d).toInt().coerceAtLeast(0)
+        params.width = (widthDp * density).toInt().coerceAtLeast(0)
+        params.height = (heightDp * density).toInt().coerceAtLeast(0)
+        params.marginStart = (startGapDp * density).toInt()
+        params.marginEnd = (endGapDp * density).toInt().coerceAtLeast(0)
         view.layoutParams = params
     }
 
@@ -153,13 +185,15 @@ internal class OneIBarStatusGroup(context: Context) : LinearLayout(context) {
         if (setting == "OFF") return ""
         if (setting in setOf("4G", "LTE", "5G", "5G+")) return setting
         return try {
-            val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
-            val service = tm.serviceState
+            val manager = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+            val service = manager.serviceState
             if (service != null && service.state != android.telephony.ServiceState.STATE_IN_SERVICE) return ""
-            if (OneIBarSystemUi.networkOverrideType == android.telephony.TelephonyDisplayInfo.OVERRIDE_NETWORK_TYPE_NR_ADVANCED) {
+            if (OneIBarSystemUi.networkOverrideType ==
+                android.telephony.TelephonyDisplayInfo.OVERRIDE_NETWORK_TYPE_NR_ADVANCED
+            ) {
                 return "5G+"
             }
-            when (tm.dataNetworkType) {
+            when (manager.dataNetworkType) {
                 TelephonyManager.NETWORK_TYPE_NR -> "5G"
                 TelephonyManager.NETWORK_TYPE_LTE -> "LTE"
                 TelephonyManager.NETWORK_TYPE_GPRS,
@@ -169,7 +203,9 @@ internal class OneIBarStatusGroup(context: Context) : LinearLayout(context) {
                 TelephonyManager.NETWORK_TYPE_HSPAP -> "3G"
                 else -> ""
             }
-        } catch (_: Throwable) { "" }
+        } catch (_: Throwable) {
+            ""
+        }
     }
 
     companion object {

@@ -32,7 +32,10 @@ grep -Fxq 'com.android.systemui' app/src/main/resources/META-INF/xposed/scope.li
 grep -Fxq 'targetApiVersion=102' app/src/main/resources/META-INF/xposed/module.prop
 grep -Fxq 'autoHotReload=true' app/src/main/resources/META-INF/xposed/module.prop
 grep -Fq 'applicationId = "com.avolu.oneibar"' app/build.gradle.kts
-grep -Fq 'versionCode = 2100 + runNumber' app/build.gradle.kts
+grep -Fq 'versionCode = 3000 + runNumber' app/build.gradle.kts
+grep -Fq 'versionName = "0.3.0-alpha01"' app/build.gradle.kts
+grep -Fq 'const val BATTERY_WIDTH_DP = 34' app/src/main/java/com/avolu/oneibar/OneIBarDrawable.kt
+grep -Fq 'private fun statusBarPreview' app/src/main/java/com/avolu/oneibar/MainActivity.kt
 grep -Fq 'param.getProcessName()' app/src/main/java/com/avolu/oneibar/OneIBarModule.kt
 grep -Fq 'param.getPackageName()' app/src/main/java/com/avolu/oneibar/OneIBarModule.kt
 grep -Fq 'config.batteryOffsetDp' app/src/main/java/com/avolu/oneibar/OneIBarStatusGroup.kt

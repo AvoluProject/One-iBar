@@ -40,7 +40,11 @@ class MainActivity : Activity() {
 
     private fun loadConfig(): OneIBarConfig {
         val local = prefs.getString("config", null)
-        val secure = try { Settings.Secure.getString(contentResolver, OneIBarConfig.SECURE_KEY) } catch (_: Throwable) { null }
+        val secure = try {
+            Settings.Secure.getString(contentResolver, OneIBarConfig.SECURE_KEY)
+        } catch (_: Throwable) {
+            null
+        }
         return OneIBarConfig.fromJson(local ?: secure)
     }
 
@@ -55,34 +59,50 @@ class MainActivity : Activity() {
         }
         val scroll = ScrollView(this).apply {
             isFillViewport = true
-            addView(root, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(
+                root,
+                ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
         }
         setContentView(scroll)
 
         root.addView(text("One iBar", 30f, true, Color.rgb(18, 18, 22)))
         root.addView(text("iOS 27 Status Bar Engine", 14f, false, Color.rgb(95, 97, 105)))
-        root.addView(text("v0.2.1-alpha04 • SystemUI in-memory view modification", 11f, false, Color.rgb(120, 122, 130)))
+        root.addView(text("v0.3.0-alpha01 • SystemUI in-memory view modification", 11f, false, Color.rgb(120, 122, 130)))
 
         val previewCard = card()
         previewCard.addView(text("LIVE PREVIEW", 10f, true, Color.rgb(125, 127, 135)))
-        val preview = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(dp(12), dp(15), dp(12), dp(15))
-            background = rounded(Color.WHITE, dp(14))
-        }
-        preview.addView(iconPreview(OneIBarDrawable.Kind.CELLULAR, 23, 18))
-        preview.addView(iconPreview(OneIBarDrawable.Kind.WIFI, 23, 18).apply { setPadding(dp(5), 0, 0, 0) })
-        preview.addView(iconPreview(OneIBarDrawable.Kind.BATTERY, 30, 18).apply { setPadding(dp(7), 0, 0, 0) })
-        previewCard.addView(preview, marginTop(12))
-        previewCard.addView(text("Sinyal  •  Wi‑Fi  •  Baterai kapsul iOS 27", 12f, false, Color.DKGRAY), marginTop(9))
+        previewCard.addView(text("DARK SURFACE", 10f, true, Color.rgb(125, 127, 135)), marginTop(10))
+        previewCard.addView(statusBarPreview(dark = true), marginTop(6))
+        previewCard.addView(text("LIGHT SURFACE", 10f, true, Color.rgb(125, 127, 135)), marginTop(10))
+        previewCard.addView(statusBarPreview(dark = false), marginTop(6))
+        previewCard.addView(
+            text(
+                "Four rising signal bars • three Wi‑Fi arcs • filled capsule battery",
+                12f,
+                false,
+                Color.DKGRAY
+            ),
+            marginTop(10)
+        )
         root.addView(previewCard, marginTop(18))
 
         val permissionCard = card()
         permissionCard.addView(text("IZIN KONFIGURASI LIVE", 13f, true, Color.rgb(30, 32, 38)))
         statusText = text("Memeriksa izin…", 12f, false, Color.rgb(92, 94, 102))
         permissionCard.addView(statusText, marginTop(6))
-        permissionCard.addView(text("Jalankan perintah sekali di Termux yang sudah diberi akses root. Setelah itu, perubahan pengaturan diterapkan langsung ke SystemUI tanpa reboot.", 12f, false, Color.rgb(92, 94, 102)), marginTop(6))
+        permissionCard.addView(
+            text(
+                "Jalankan perintah sekali di Termux yang sudah diberi akses root. Setelah itu, perubahan pengaturan diterapkan langsung ke SystemUI tanpa reboot.",
+                12f,
+                false,
+                Color.rgb(92, 94, 102)
+            ),
+            marginTop(6)
+        )
         val copyButton = button("SALIN PERINTAH ROOT") {
             val command = "su -c 'pm grant com.avolu.oneibar android.permission.WRITE_SECURE_SETTINGS'"
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -176,8 +196,54 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Pengaturan direset", Toast.LENGTH_SHORT).show()
             recreate()
         }, marginTop(20))
-        root.addView(text("One iBar mengubah View dan Drawable di dalam proses SystemUI. Tidak membuat jendela overlay, tidak mengganti APK SystemUI, dan tidak meminta izin Accessibility.", 11f, false, Color.rgb(115, 117, 125)), marginTop(16))
+        root.addView(
+            text(
+                "One iBar mengubah View dan Drawable di dalam proses SystemUI. Tidak membuat jendela overlay, tidak mengganti APK SystemUI, dan tidak meminta izin Accessibility.",
+                11f,
+                false,
+                Color.rgb(115, 117, 125)
+            ),
+            marginTop(16)
+        )
         updatePermissionStatus()
+    }
+
+    private fun statusBarPreview(dark: Boolean): View {
+        val tint = if (dark) Color.WHITE else Color.BLACK
+        val surface = if (dark) Color.rgb(31, 31, 35) else Color.WHITE
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(18), 0, dp(16), 0)
+            background = rounded(surface, dp(13))
+            minimumHeight = dp(54)
+        }
+
+        val clock = text("5:13", 16f, true, tint).apply {
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+        bar.addView(clock)
+        bar.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+
+        val icons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        fun addGlyph(kind: OneIBarDrawable.Kind, widthDp: Int, leftGapDp: Int) {
+            val params = LinearLayout.LayoutParams(dp(widthDp), dp(OneIBarDrawable.ICON_HEIGHT_DP))
+            params.marginStart = dp(leftGapDp)
+            icons.addView(iconPreview(kind, widthDp, OneIBarDrawable.ICON_HEIGHT_DP, tint), params)
+        }
+
+        addGlyph(OneIBarDrawable.Kind.CELLULAR, OneIBarDrawable.CELLULAR_WIDTH_DP, 0)
+        addGlyph(OneIBarDrawable.Kind.WIFI, OneIBarDrawable.WIFI_WIDTH_DP, 5)
+        addGlyph(OneIBarDrawable.Kind.BATTERY, OneIBarDrawable.BATTERY_WIDTH_DP, 5)
+        bar.addView(icons)
+        return bar
     }
 
     private fun persistConfig() {
@@ -196,7 +262,9 @@ class MainActivity : Activity() {
         val granted = try {
             checkCallingOrSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) ==
                 android.content.pm.PackageManager.PERMISSION_GRANTED
-        } catch (_: Throwable) { false }
+        } catch (_: Throwable) {
+            false
+        }
         statusText.text = when {
             writeSucceeded == true -> "✓ Konfigurasi berhasil ditulis. SystemUI akan membaca perubahan saat observer aktif."
             granted -> "Izin terdeteksi. Tekan Terapkan Ulang untuk mengirim konfigurasi."
@@ -249,14 +317,22 @@ class MainActivity : Activity() {
             setPadding(dp(14), dp(5), dp(10), dp(5))
             background = rounded(Color.WHITE, dp(12))
         }
-        row.addView(text(label, 14f, false, Color.rgb(35, 37, 43)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(
+            text(label, 14f, false, Color.rgb(35, 37, 43)),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
         val toggle = Switch(this).apply { isChecked = checked }
         toggle.setOnCheckedChangeListener { _, value -> onChanged(value) }
         row.addView(toggle)
         root.addView(row, marginTop(6))
     }
 
-    private fun addDropdown(label: String, options: List<String>, selected: String, onChanged: (String) -> Unit) {
+    private fun addDropdown(
+        label: String,
+        options: List<String>,
+        selected: String,
+        onChanged: (String) -> Unit
+    ) {
         val wrapper = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(9), dp(14), dp(8))
@@ -269,8 +345,17 @@ class MainActivity : Activity() {
         var first = true
         spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (first) { first = false; return }
+
+            override fun onItemSelected(
+                parent: android.widget.AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
+                if (first) {
+                    first = false
+                    return
+                }
                 onChanged(options[position])
             }
         }
@@ -278,7 +363,14 @@ class MainActivity : Activity() {
         root.addView(wrapper, marginTop(6))
     }
 
-    private fun addSeek(label: String, value: Int, minValue: Int, maxValue: Int, suffix: String, onChanged: (Int) -> Unit) {
+    private fun addSeek(
+        label: String,
+        value: Int,
+        minValue: Int,
+        maxValue: Int,
+        suffix: String,
+        onChanged: (Int) -> Unit
+    ) {
         val wrapper = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(9), dp(14), dp(8))
@@ -292,10 +384,11 @@ class MainActivity : Activity() {
         }
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                val v = minValue + progress
-                labelView.text = "$label: $v$suffix"
-                if (fromUser) onChanged(v)
+                val newValue = minValue + progress
+                labelView.text = "$label: $newValue$suffix"
+                if (fromUser) onChanged(newValue)
             }
+
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
             override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
         })
@@ -303,11 +396,20 @@ class MainActivity : Activity() {
         root.addView(wrapper, marginTop(6))
     }
 
-    private fun iconPreview(kind: OneIBarDrawable.Kind, widthDp: Int, heightDp: Int): View {
+    private fun iconPreview(
+        kind: OneIBarDrawable.Kind,
+        widthDp: Int,
+        heightDp: Int,
+        tint: Int = Color.BLACK
+    ): View {
         val density = resources.displayMetrics.density
         return android.widget.ImageView(this).apply {
-            setImageDrawable(OneIBarDrawable(this@MainActivity, kind, Color.BLACK, false))
-            layoutParams = LinearLayout.LayoutParams((widthDp * density).toInt(), (heightDp * density).toInt())
+            setImageDrawable(OneIBarDrawable(this@MainActivity, kind, tint, false))
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                (widthDp * density).toInt(),
+                (heightDp * density).toInt()
+            )
         }
     }
 
@@ -318,13 +420,14 @@ class MainActivity : Activity() {
         elevation = dp(1).toFloat()
     }
 
-    private fun text(value: String, size: Float, bold: Boolean, color: Int): TextView = TextView(this).apply {
-        text = value
-        textSize = size
-        setTextColor(color)
-        if (bold) setTypeface(typeface, Typeface.BOLD)
-        includeFontPadding = false
-    }
+    private fun text(value: String, size: Float, bold: Boolean, color: Int): TextView =
+        TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) setTypeface(typeface, Typeface.BOLD)
+            includeFontPadding = false
+        }
 
     private fun button(
         label: String,
@@ -346,7 +449,9 @@ class MainActivity : Activity() {
     private fun marginTop(top: Int): LinearLayout.LayoutParams = LinearLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT,
         ViewGroup.LayoutParams.WRAP_CONTENT
-    ).apply { topMargin = dp(top) }
+    ).apply {
+        topMargin = dp(top)
+    }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }

@@ -1,6 +1,6 @@
 # One iBar
 
-**One iBar v0.2.1-alpha04** is an experimental libxposed module for Samsung One UI 8+ that replaces the visible status-indicator cluster inside the existing SystemUI view hierarchy with an iOS-27-inspired group.
+**One iBar v0.3.0-alpha01** is an experimental libxposed module for Samsung One UI 8+ that replaces the visible status-indicator cluster inside the existing SystemUI view hierarchy with an iOS-27-inspired group.
 
 It is a real Android/Xposed project, not a screenshot or launcher mock-up. It does **not** create an overlay window, use Accessibility overlays, or patch the SystemUI APK on disk. The module hooks SystemUI lifecycle/update methods and inserts a native `LinearLayout` into a discovered status-icon container, hides the matching stock signal/Wi-Fi/battery views, and draws its own glyphs using Android Canvas.
 
@@ -14,7 +14,7 @@ The reference target is the supplied **iOS 27** icon style, not iOS 26:
 - Three Wi-Fi arcs and a filled lower glyph.
 - Filled horizontal capsule battery with grey remainder and a right-side cap; low battery turns red and charging uses a green fill with a compact bolt.
 - Optional network technology label before the cellular bars: `AUTO`, `4G`, `LTE`, `5G`, `5G+`, or `OFF`.
-- Base proportions are expressed in dp and remain constant across display sizes: 24 dp cellular, 23 dp Wi-Fi, 30 dp battery, 18 dp glyph height, and 6 dp default gap. The module uses Samsung's own status-bar safe-area/container so a center punch-hole, wide notch, or dual cutout does not cause the icon geometry itself to be stretched. Small calibration offsets are available for unusually short status bars or firmware-specific insets.
+- Base proportions are expressed in dp and remain constant across display sizes: 24 dp cellular, 24 dp Wi-Fi, 34 dp battery, 18 dp glyph height, and 6 dp default gap. The cellular bars rise from left to right, Wi-Fi uses three rounded arcs plus a filled lower glyph, and the battery is a filled capsule with a separate right terminal cap. The module uses Samsung's own status-bar safe-area/container so a center punch-hole, wide notch, or dual cutout does not cause the icon geometry itself to be stretched. Small calibration offsets are available for unusually short status bars or firmware-specific insets.
 - The native Samsung clock text and actual time content are preserved. Optional clock styling adjusts only the clock TextView's font metrics/size; it does not spoof or replace the time.
 
 The group order is: optional network label → cellular signal → Wi-Fi → battery. Battery remains the last/right-most glyph inside this cluster.

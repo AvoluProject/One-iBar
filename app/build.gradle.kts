@@ -20,8 +20,8 @@ android {
         applicationId = "com.avolu.oneibar"
         minSdk = 31
         targetSdk = 35
-        versionCode = 2100 + runNumber
-        versionName = "0.2.1-alpha04"
+        versionCode = 3000 + runNumber
+        versionName = "0.3.0-alpha01"
     }
 
     compileOptions {
